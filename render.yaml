@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: nopornintended-backend
+    name: nopornintended-backend-new
     runtime: python
     plan: free
     rootDir: nopornintended-backend
@@ -15,7 +15,7 @@ services:
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
-        value: "nopornintended-backend.onrender.com"
+        value: "nopornintended-backend-new.onrender.com"
       - key: SECURE_SSL_REDIRECT
         value: "True"
       - key: DATABASE_URL
