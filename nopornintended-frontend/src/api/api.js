@@ -10,6 +10,8 @@ async function request(path, options = {}) {
   signal?.addEventListener("abort", abort, { once: true });
   // Free hosting can need about a minute to wake after an idle period.
   const timeout = setTimeout(abort, 90000);
+  const isFormData =
+    typeof FormData !== "undefined" && body instanceof FormData;
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...rest,
@@ -17,7 +19,7 @@ async function request(path, options = {}) {
       body,
       headers: {
         Accept: "application/json",
-        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(body && !isFormData ? { "Content-Type": "application/json" } : {}),
         ...headers,
       },
     });
@@ -92,6 +94,26 @@ export const sendContact = (data) =>
   request("/contact/", { method: "POST", body: JSON.stringify(data) });
 export const sendReport = (data) =>
   request("/reports/", { method: "POST", body: JSON.stringify(data) });
+export const adminLogin = (credentials) =>
+  request("/admin/login/", {
+    method: "POST",
+    body: JSON.stringify(credentials),
+  });
+export const getAdminDashboard = (token) =>
+  request("/admin/videos/", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+export const uploadAdminVideo = (token, formData) =>
+  request("/admin/videos/", {
+    method: "POST",
+    body: formData,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+export const adminLogout = (token) =>
+  request("/admin/logout/", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
 export const voteVideo = (id, data) =>
   request(`/videos/${encodeURIComponent(id)}/reaction/`, {
     method: "POST",

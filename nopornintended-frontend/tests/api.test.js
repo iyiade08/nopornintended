@@ -115,6 +115,22 @@ test("sends reaction values as JSON", async () => {
   });
 });
 
+test("sends dashboard uploads as multipart without overriding the browser boundary", async () => {
+  let captured;
+  const formData = new FormData();
+  formData.set("title", "Uploaded clip");
+  mock.method(globalThis, "fetch", async (url, options) => {
+    captured = { url, options };
+    return new Response('{"id":1,"title":"Uploaded clip"}');
+  });
+  await api.uploadAdminVideo("staff-token", formData);
+  assert.equal(new URL(captured.url).pathname, "/api/admin/videos/");
+  assert.equal(captured.options.method, "POST");
+  assert.equal(captured.options.headers.Authorization, "Bearer staff-token");
+  assert.equal(captured.options.headers["Content-Type"], undefined);
+  assert.equal(captured.options.body, formData);
+});
+
 test("aborts an obsolete request when its caller leaves the page", async () => {
   const controller = new AbortController();
   mock.method(

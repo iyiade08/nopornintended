@@ -46,6 +46,9 @@ These are the first backend endpoints planned for the current frontend and near-
 | `GET` | `/api/pages/<slug>/` | Static pages such as terms, privacy, DMCA, contact. |
 | `POST` | `/api/contact/` | Contact form submissions. |
 | `POST` | `/api/reports/` | DMCA/report content submissions. |
+| `POST` | `/api/admin/login/` | Exchange Django staff credentials for a short-lived upload-dashboard session. |
+| `GET`, `POST` | `/api/admin/videos/` | Staff-only recent-video list and video upload endpoint. |
+| `POST` | `/api/admin/logout/` | Revoke the current upload-dashboard session. |
 
 ## Admin Workflow
 
@@ -53,18 +56,20 @@ For bulk copying existing Supabase videos and updating their links, follow
 [the Bunny migration guide](BUNNY_MIGRATION.md). The command defaults to a
 database-only preview and keeps the Supabase originals on apply.
 
-For the first version, content is managed through Django Admin instead of a custom frontend dashboard.
+The frontend upload dashboard is available at `/admin`. Sign in with an existing
+Django staff account. It supports video files or hosted video URLs, thumbnails,
+descriptions, categories, people, duration, and draft/published status. Video
+files and thumbnails use the same configured Django storage backend as Django
+Admin; the dashboard does not increase the storage provider's quota.
 
-Admin users will be able to:
+Dashboard access is limited to active Django staff users. Login is throttled,
+session tokens are stored as digests in the database, expire after eight hours,
+and are revoked when the user signs out. The regular Django Admin remains
+available for editing and deleting videos, managing categories and pages,
+reviewing reports and contact messages, and other full content-management tasks.
 
-- Add, edit, publish, unpublish, and delete videos.
-- Add video files or external video URLs.
-- Add thumbnails, descriptions, categories, duration, and metadata.
-- Manage categories and static pages.
-- Review contact messages and content reports.
-- See view/download tracking records.
-
-Later, a custom admin dashboard can be added if the project needs a more branded or specialized workflow.
+Deploy the backend migration before using the dashboard. The Render build
+already runs `python manage.py migrate`.
 
 ### Same-person related videos
 
