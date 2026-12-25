@@ -14,6 +14,42 @@ test("recognizes the supplied DoodStream embed and its download page", () => {
   );
 });
 
+test("normalizes Streamtape viewing and embed links without using their filenames", () => {
+  const expected = {
+    provider: "Streamtape",
+    embedUrl: "https://streamtape.com/e/AbC123xYz",
+    downloadUrl: "https://streamtape.com/v/AbC123xYz",
+    downloadLabel: "Open on Streamtape",
+  };
+  for (const value of [
+    "https://streamtape.com/v/AbC123xYz/Neutral_Test_Clip.mp4",
+    "https://streamtape.com/v/AbC123xYz/Clip%20with%20spaces.mp4?ignored=1#fragment",
+    "https://streamtape.com/v/AbC123xYz",
+    "https://www.streamtape.com/v/AbC123xYz/",
+    "https://streamtape.com/e/AbC123xYz",
+    "https://streamtape.com/e/AbC123xYz/?ignored=1",
+  ])
+    assert.deepEqual(hostedVideo(value), expected, value);
+});
+
+test("rejects untrusted or malformed Streamtape links", () => {
+  for (const value of [
+    "http://streamtape.com/e/abc123",
+    "https://streamtape.com.evil.test/e/abc123",
+    "https://streamtape.com@evil.test/e/abc123",
+    "https://someone@streamtape.com/e/abc123",
+    "https://streamtape.com:8443/e/abc123",
+    "https://streamtape.com/settings",
+    "https://streamtape.com/d/abc123",
+    "https://streamtape.com/e/abc123/extra",
+    "https://streamtape.com/v/abc123/filename/extra",
+    "https://streamtape.com/e/abc%2F123",
+    "https://streamtape.com/v/abc%2F123/Neutral_Test_Clip.mp4",
+    "https://unknown-streamtape.test/e/abc123",
+  ])
+    assert.equal(hostedVideo(value), null, value);
+});
+
 test("file sources and arbitrary websites never become trusted embeds", () => {
   for (const value of [
     null,
