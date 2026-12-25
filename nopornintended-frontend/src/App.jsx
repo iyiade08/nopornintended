@@ -9,8 +9,14 @@ import ReportPage from "./pages/ReportPage";
 import PolicyPage from "./pages/PolicyPage";
 import SavedPage from "./pages/SavedPage";
 import RouteErrorPage from "./pages/RouteErrorPage";
+import AdminDashboard from "./pages/AdminDashboard";
 
 const router = createBrowserRouter([
+  {
+    path: "/admin",
+    element: <AdminDashboard />,
+    errorElement: <RouteErrorPage />,
+  },
   {
     path: "/",
     element: <MainLayout />,

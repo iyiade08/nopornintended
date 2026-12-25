@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "django_filters",
     "corsheaders",
     "storages",
+    "admin_dashboard",
     "videos",
     "pages",
     "submissions",

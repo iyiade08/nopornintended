@@ -33,6 +33,7 @@ urlpatterns = [
     path("health/", health, name="health"),
     path("admin/", admin.site.urls),
     path("api/", api_root, name="api-root"),
+    path("api/admin/", include("admin_dashboard.urls")),
     path("api/", include("videos.urls")),
     path("api/", include("pages.urls")),
     path("api/", include("submissions.urls")),
