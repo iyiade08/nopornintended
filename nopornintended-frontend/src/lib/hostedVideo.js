@@ -5,27 +5,37 @@ const DOOD_HOSTS = new Set([
   "doodstream.com",
   "www.doodstream.com",
 ]);
+const STREAMTAPE_HOSTS = new Set(["streamtape.com", "www.streamtape.com"]);
 
 export function hostedVideo(value) {
   if (typeof value !== "string" || !value.trim()) return null;
   try {
     const url = new URL(value);
-    const match = url.pathname.match(/^\/(?:e|d)\/([a-zA-Z0-9]+)\/?$/);
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      url.port ||
-      !DOOD_HOSTS.has(url.hostname) ||
-      !match
-    )
+    if (url.protocol !== "https:" || url.username || url.password || url.port)
       return null;
-    const id = match[1];
-    return {
-      provider: "DoodStream",
-      embedUrl: `${url.origin}/e/${id}`,
-      downloadUrl: `${url.origin}/d/${id}`,
-    };
+    if (DOOD_HOSTS.has(url.hostname)) {
+      const match = url.pathname.match(/^\/(?:e|d)\/([a-zA-Z0-9]+)\/?$/);
+      if (!match) return null;
+      return {
+        provider: "DoodStream",
+        embedUrl: `${url.origin}/e/${match[1]}`,
+        downloadUrl: `${url.origin}/d/${match[1]}`,
+      };
+    }
+    if (STREAMTAPE_HOSTS.has(url.hostname)) {
+      const match = url.pathname.match(
+        /^\/(?:e\/([a-zA-Z0-9]+)\/?|v\/([a-zA-Z0-9]+)(?:\/[^/]+)?\/?)$/,
+      );
+      if (!match) return null;
+      const id = match[1] || match[2];
+      return {
+        provider: "Streamtape",
+        embedUrl: `https://streamtape.com/e/${id}`,
+        downloadUrl: `https://streamtape.com/v/${id}`,
+        downloadLabel: "Open on Streamtape",
+      };
+    }
+    return null;
   } catch {
     return null;
   }
