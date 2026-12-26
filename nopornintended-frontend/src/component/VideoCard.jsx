@@ -8,13 +8,12 @@ export default function VideoCard({ video, heading: Heading = "h2" }) {
   const thumbnail = mediaUrl(video.thumbnail);
   const source = mediaUrl(video.path);
   const views = Math.max(0, Number(video.views) || 0);
+  const videoUrl = video.slug
+    ? `/videos/${encodeURIComponent(video.slug)}`
+    : `/downloads/${encodeURIComponent(video.id)}`;
   return (
     <article className="video-card">
-      <Link
-        to={`/downloads/${encodeURIComponent(video.id)}`}
-        className="card-link"
-        aria-label={`Watch ${title}`}
-      >
+      <Link to={videoUrl} className="card-link" aria-label={`Watch ${title}`}>
         <div className="video-media">
           <VideoThumbnail
             key={`${thumbnail}:${source}`}

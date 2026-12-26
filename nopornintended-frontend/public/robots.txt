@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /report
+Disallow: /saved
+Disallow: /search
+Disallow: /seo/
+
+Sitemap: https://www.nopornintended.com/sitemap.xml

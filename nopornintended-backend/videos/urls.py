@@ -7,15 +7,21 @@ from .views import (
     VideoDownloadAPIView,
     VideoListAPIView,
     VideoSearchAPIView,
-    VideoViewAPIView,
-    VideoReactionAPIView,
     VideoCommentListCreateAPIView,
+    VideoReactionAPIView,
+    VideoSlugDetailAPIView,
+    VideoViewAPIView,
 )
 
 urlpatterns = [
     path("categories/", CategoryListAPIView.as_view(), name="category-list"),
     path("videos/", VideoListAPIView.as_view(), name="video-list"),
     path("videos/search/", VideoSearchAPIView.as_view(), name="video-search"),
+    path(
+        "videos/slug/<slug:slug>/",
+        VideoSlugDetailAPIView.as_view(),
+        name="video-detail-by-slug",
+    ),
     path("videos/<int:pk>/", VideoDetailAPIView.as_view(), name="video-detail"),
     path("videos/<int:pk>/related/", RelatedVideosAPIView.as_view(), name="video-related"),
     path("videos/<int:pk>/view/", VideoViewAPIView.as_view(), name="video-view"),

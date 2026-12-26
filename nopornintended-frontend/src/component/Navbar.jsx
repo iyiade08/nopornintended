@@ -105,6 +105,10 @@ export default function Navbar({
   const [params] = useSearchParams();
   const location = useLocation();
   const category = params.get("category") || "";
+  const pathCategory = location.pathname.startsWith("/categories/")
+    ? location.pathname.slice("/categories/".length)
+    : "";
+  const activeCategory = pathCategory || category;
   const query = params.get("q") || "";
   const onLibrary = location.pathname === "/";
   return (
@@ -134,7 +138,7 @@ export default function Navbar({
           <Link
             className="category-link"
             to="/"
-            aria-current={onLibrary && !category ? "page" : undefined}
+            aria-current={!activeCategory && onLibrary ? "page" : undefined}
           >
             All videos
           </Link>
@@ -142,10 +146,8 @@ export default function Navbar({
             <Link
               key={item.id}
               className="category-link"
-              to={`/?category=${encodeURIComponent(item.slug)}`}
-              aria-current={
-                onLibrary && category === item.slug ? "page" : undefined
-              }
+              to={`/categories/${encodeURIComponent(item.slug)}`}
+              aria-current={activeCategory === item.slug ? "page" : undefined}
             >
               {item.name}
             </Link>

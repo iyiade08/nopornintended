@@ -1,3 +1,21 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://nopornintended-backend-new.onrender.com/seo/sitemap.xml"
+    },
+    {
+      "source": "/downloads/:id",
+      "destination": "https://nopornintended-backend-new.onrender.com/seo/legacy-videos/:id/"
+    },
+    {
+      "source": "/videos/:slug",
+      "destination": "https://nopornintended-backend-new.onrender.com/seo/videos/:slug/"
+    },
+    {
+      "source": "/categories/:slug",
+      "destination": "https://nopornintended-backend-new.onrender.com/seo/categories/:slug/"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
