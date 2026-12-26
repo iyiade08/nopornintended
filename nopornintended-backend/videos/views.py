@@ -105,6 +105,11 @@ class VideoDetailAPIView(generics.RetrieveAPIView):
         return published_videos()
 
 
+class VideoSlugDetailAPIView(VideoDetailAPIView):
+    lookup_field = "slug"
+    lookup_url_kwarg = "slug"
+
+
 class RelatedVideosAPIView(generics.ListAPIView):
     serializer_class = VideoListSerializer
     permission_classes = [AllowAny]

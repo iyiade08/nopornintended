@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   FaDownload,
@@ -13,15 +13,35 @@ import Comments from "../component/Comments";
 import Spinner from "../component/Spinner";
 import ContentState from "../component/ContentState";
 import VideoPlayer from "../component/VideoPlayer";
-import { getVideo, trackView, trackDownload } from "../api/api";
+import { getVideo, getVideoBySlug, trackView, trackDownload } from "../api/api";
 import { buildFileName, formatCount, mediaUrl } from "../lib/media";
 import { hostedVideo } from "../lib/hostedVideo";
 import useResource from "../hooks/useResource";
-import usePageTitle from "../hooks/usePageTitle";
+import usePageTitle, { SITE_ORIGIN } from "../hooks/usePageTitle";
 
-function VideoDetails({ id }) {
-  const loader = useCallback((signal) => getVideo(id, { signal }), [id]);
-  const resource = useResource(loader, `video:${id}`);
+function durationSchemaValue(duration) {
+  if (/^\d+$/.test(duration)) return `PT${Number(duration)}S`;
+  const parts = duration.split(":").map(Number);
+  if (
+    (parts.length !== 2 && parts.length !== 3) ||
+    parts.some((part) => !Number.isInteger(part) || part < 0)
+  ) {
+    return undefined;
+  }
+  if (parts.slice(1).some((part) => part >= 60)) return undefined;
+  const [hours, minutes, seconds] =
+    parts.length === 3 ? parts : [0, parts[0], parts[1]];
+  const value = `${hours ? `${hours}H` : ""}${minutes ? `${minutes}M` : ""}${seconds ? `${seconds}S` : ""}`;
+  return `PT${value || "0S"}`;
+}
+
+function VideoDetails({ id, slug }) {
+  const loader = useCallback(
+    (signal) =>
+      slug ? getVideoBySlug(slug, { signal }) : getVideo(id, { signal }),
+    [id, slug],
+  );
+  const resource = useResource(loader, `video:${slug || id}`);
   const video = resource.data;
   const [views, setViews] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -33,7 +53,52 @@ function VideoDetails({ id }) {
   const active = useRef(true);
   const downloadRef = useRef(null);
   const copyTimer = useRef(null);
-  usePageTitle(video?.label || video?.title || "Video");
+  const canonicalPath = `/videos/${encodeURIComponent(video?.slug || slug || id)}`;
+  const description =
+    video?.description ||
+    (video
+      ? `Watch ${video.title || video.label} on nopornintended.`
+      : undefined);
+  const structuredData = useMemo(() => {
+    if (!video) return null;
+    const name = video.title || video.label;
+    const pageDescription = description || `Watch ${name} on nopornintended.`;
+    if (!video.thumbnail) {
+      return {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name,
+        description: pageDescription,
+        url: `${SITE_ORIGIN}${canonicalPath}`,
+      };
+    }
+    return {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      name,
+      description: pageDescription,
+      uploadDate: video.published_at || video.created_at,
+      isFamilyFriendly: false,
+      mainEntityOfPage: `${SITE_ORIGIN}${canonicalPath}`,
+      thumbnailUrl: mediaUrl(video.thumbnail),
+      ...(video.duration
+        ? { duration: durationSchemaValue(video.duration) }
+        : {}),
+      ...(video.path?.startsWith("https://") &&
+      /\/(embed|e)\//i.test(video.path)
+        ? { embedUrl: video.path }
+        : {}),
+    };
+  }, [video, description, canonicalPath]);
+  usePageTitle(video?.label || video?.title || "Video", {
+    description,
+    canonicalPath,
+    imageUrl: video?.thumbnail ? mediaUrl(video.thumbnail) : undefined,
+    pageType: "video.other",
+    publishedTime: video?.published_at || video?.created_at,
+    robots: video ? "index,follow" : "noindex,follow",
+    structuredData,
+  });
   useEffect(() => {
     active.current = true;
     return () => {
@@ -167,7 +232,7 @@ function VideoDetails({ id }) {
               {video.category && (
                 <Link
                   className="brand-accent"
-                  to={`/?category=${encodeURIComponent(video.category.slug)}`}
+                  to={`/categories/${encodeURIComponent(video.category.slug)}`}
                 >
                   {video.category.name}
                 </Link>
@@ -286,6 +351,6 @@ function VideoDetails({ id }) {
   );
 }
 export default function DownloadsPage() {
-  const { id } = useParams();
-  return <VideoDetails key={id} id={id} />;
+  const { id, slug } = useParams();
+  return <VideoDetails key={slug || id} id={id} slug={slug} />;
 }

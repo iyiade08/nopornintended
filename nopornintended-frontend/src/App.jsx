@@ -10,6 +10,7 @@ import PolicyPage from "./pages/PolicyPage";
 import SavedPage from "./pages/SavedPage";
 import RouteErrorPage from "./pages/RouteErrorPage";
 import AdminDashboard from "./pages/AdminDashboard";
+import CategoryPage from "./pages/CategoryPage";
 
 const router = createBrowserRouter([
   {
@@ -23,7 +24,9 @@ const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <Homepage /> },
+      { path: "videos/:slug", element: <DownloadsPage /> },
       { path: "downloads/:id", element: <DownloadsPage /> },
+      { path: "categories/:slug", element: <CategoryPage /> },
       { path: "search", element: <SearchPage /> },
       { path: "saved", element: <SavedPage /> },
       { path: "contact", element: <ContactPage /> },

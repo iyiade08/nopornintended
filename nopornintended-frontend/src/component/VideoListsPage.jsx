@@ -1,20 +1,30 @@
-import { useCallback } from "react";
-import { Link, useOutletContext, useSearchParams } from "react-router-dom";
+import { useCallback, useMemo } from "react";
+import {
+  Link,
+  useNavigate,
+  useOutletContext,
+  useSearchParams,
+} from "react-router-dom";
 import VideoCard from "./VideoCard";
 import VideoSkeletons from "./VideoSkeletons";
 import ContentState from "./ContentState";
 import Pagination from "./Pagination";
 import { getVideos, searchVideos } from "../api/api";
 import useResource from "../hooks/useResource";
-import usePageTitle from "../hooks/usePageTitle";
+import usePageTitle, { SITE_ORIGIN } from "../hooks/usePageTitle";
 import { useSavedVideos } from "../lib/libraryStore";
+import { mediaUrl } from "../lib/media";
 import { VIDEO_PAGE_SIZE } from "../lib/pagination";
 
-export default function VideoListsPage({ mode = "library" }) {
+export default function VideoListsPage({
+  mode = "library",
+  categorySlug = "",
+}) {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const { categories = [] } = useOutletContext() || {};
   const saved = useSavedVideos();
-  const category = params.get("category") || "";
+  const category = categorySlug || params.get("category") || "";
   const q = (params.get("q") || "").trim();
   const requestedOrdering = params.get("ordering");
   const ordering = [
@@ -66,8 +76,73 @@ export default function VideoListsPage({ mode = "library" }) {
         ? categories.find((item) => item.slug === category)?.name ||
           category.replace(/-/g, " ")
         : "The video library";
-  usePageTitle(title);
+  const selectedCategory = categories.find((item) => item.slug === category);
+  const pageDescription = isSaved
+    ? "Your favorites, saved on this device. No account needed."
+    : isSearch
+      ? "Search the nopornintended video library by title, description, or category."
+      : category
+        ? selectedCategory?.description ||
+          `Browse ${selectedCategory?.name || category.replace(/-/g, " ")} videos on nopornintended.`
+        : "Browse the nopornintended video library, discover videos, and save your favorites. For adults aged 18 and over.";
+  const canonicalPath = isSearch
+    ? "/search"
+    : isSaved
+      ? "/saved"
+      : category
+        ? `/categories/${encodeURIComponent(category)}`
+        : "/";
+  const structuredData = useMemo(() => {
+    if (!category || isSearch || isSaved) return null;
+    const items = (resource.data?.results || []).map((video, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: video.title || video.label,
+      url: `${SITE_ORIGIN}/videos/${encodeURIComponent(video.slug || video.id)}`,
+    }));
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: title,
+      description: pageDescription,
+      url: `${SITE_ORIGIN}${canonicalPath}`,
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: items,
+      },
+    };
+  }, [
+    category,
+    isSearch,
+    isSaved,
+    resource.data,
+    title,
+    pageDescription,
+    canonicalPath,
+  ]);
+  usePageTitle(title, {
+    description: pageDescription,
+    canonicalPath,
+    imageUrl:
+      category && resource.data?.results[0]?.thumbnail
+        ? mediaUrl(resource.data.results[0].thumbnail)
+        : undefined,
+    robots:
+      isSaved || isSearch || (category && !resource.data?.results.length)
+        ? "noindex,follow"
+        : "index,follow",
+    structuredData,
+  });
   const filter = (name, value) => {
+    if (name === "category" && categorySlug) {
+      const next = new URLSearchParams(params);
+      next.delete("category");
+      next.delete("page");
+      const queryString = next.toString();
+      const path = value ? `/categories/${encodeURIComponent(value)}` : "/";
+      navigate(`${path}${queryString ? `?${queryString}` : ""}`);
+      return;
+    }
     const next = new URLSearchParams(params);
     value ? next.set(name, value) : next.delete(name);
     next.delete("page");

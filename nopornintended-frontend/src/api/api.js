@@ -68,6 +68,8 @@ export const getVideos = (params = {}, options) =>
   request(`/videos/?${query(params)}`, options).then(collection);
 export const getVideo = (id, options) =>
   request(`/videos/${encodeURIComponent(id)}/`, options);
+export const getVideoBySlug = (slug, options) =>
+  request(`/videos/slug/${encodeURIComponent(slug)}/`, options);
 export const getRelatedVideos = (id, params = {}, options) =>
   request(
     `/videos/${encodeURIComponent(id)}/related/?${query(params)}`,

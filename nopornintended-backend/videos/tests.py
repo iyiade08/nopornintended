@@ -40,6 +40,16 @@ class VideoAPITests(TestCase):
         self.assertIsInstance(response.data, list)
         self.assertEqual([item["id"] for item in response.data], [self.video.pk])
 
+    def test_video_can_be_retrieved_by_slug(self):
+        response = self.client.get(f"/api/videos/slug/{self.video.slug}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["id"], self.video.pk)
+        self.assertEqual(response.data["slug"], self.video.slug)
+        self.assertEqual(
+            self.client.get(f"/api/videos/slug/{self.hidden.slug}/").status_code,
+            404,
+        )
+
     def test_pagination_stable_order_and_page_size_limit(self):
         for index in range(50):
             Video.objects.create(title=f"Sample {index}", video_url="https://example.com/sample.mp4")
