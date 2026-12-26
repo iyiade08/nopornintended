@@ -50,6 +50,35 @@ test("rejects untrusted or malformed Streamtape links", () => {
     assert.equal(hostedVideo(value), null, value);
 });
 
+test("recognizes MyUpload embed URLs and canonicalizes optional URL suffixes", () => {
+  const expected = {
+    provider: "MyUpload",
+    embedUrl: "https://myupload.us/embed/TestVideo123",
+    downloadUrl: "https://myupload.us/embed/TestVideo123",
+    downloadLabel: "Open on MyUpload",
+  };
+  for (const value of [
+    "https://myupload.us/embed/TestVideo123",
+    "https://myupload.us/embed/TestVideo123/?ignored=1#fragment",
+  ])
+    assert.deepEqual(hostedVideo(value), expected, value);
+});
+
+test("rejects untrusted or malformed MyUpload links", () => {
+  for (const value of [
+    "http://myupload.us/embed/TestVideo123",
+    "https://myupload.us.evil.test/embed/TestVideo123",
+    "https://myupload.us@evil.test/embed/TestVideo123",
+    "https://someone@myupload.us/embed/TestVideo123",
+    "https://myupload.us:8443/embed/TestVideo123",
+    "https://myupload.us/video/TestVideo123",
+    "https://myupload.us/embed/TestVideo123/extra",
+    "https://myupload.us/embed/Test%2FVideo123",
+    '<iframe src="https://myupload.us/embed/TestVideo123"></iframe>',
+  ])
+    assert.equal(hostedVideo(value), null, value);
+});
+
 test("file sources and arbitrary websites never become trusted embeds", () => {
   for (const value of [
     null,
