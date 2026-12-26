@@ -257,7 +257,7 @@ export default function AdminDashboard() {
                     type="url"
                     required
                     placeholder="https://…"
-                    hint="Paste a direct video URL or a supported DoodStream/Streamtape link."
+                    hint="Paste a direct video URL or the URL from a supported DoodStream, Streamtape, or MyUpload embed."
                   />
                 )}
                 <Field

@@ -6,6 +6,7 @@ const DOOD_HOSTS = new Set([
   "www.doodstream.com",
 ]);
 const STREAMTAPE_HOSTS = new Set(["streamtape.com", "www.streamtape.com"]);
+const MYUPLOAD_HOSTS = new Set(["myupload.us"]);
 
 export function hostedVideo(value) {
   if (typeof value !== "string" || !value.trim()) return null;
@@ -33,6 +34,17 @@ export function hostedVideo(value) {
         embedUrl: `https://streamtape.com/e/${id}`,
         downloadUrl: `https://streamtape.com/v/${id}`,
         downloadLabel: "Open on Streamtape",
+      };
+    }
+    if (MYUPLOAD_HOSTS.has(url.hostname)) {
+      const match = url.pathname.match(/^\/embed\/([a-zA-Z0-9]+)\/?$/);
+      if (!match) return null;
+      const embedUrl = `https://myupload.us/embed/${match[1]}`;
+      return {
+        provider: "MyUpload",
+        embedUrl,
+        downloadUrl: embedUrl,
+        downloadLabel: "Open on MyUpload",
       };
     }
     return null;
